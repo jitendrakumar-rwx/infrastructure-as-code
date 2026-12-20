@@ -18,13 +18,18 @@ provider "libvirt" {
 # Render cloud-init user-data with Terraform variables
 ############################################################
 locals {
-  rendered_user_data = templatefile("${path.module}/../../cloud-init/user-data", {
-    ssh_public_key     = var.ssh_public_key
-    tailscale_auth_key = var.tailscale_auth_key
-    vm_username        = var.vm_username
-    hostname_prefix    = var.hostname_prefix
-    timezone           = var.timezone
-  })
+  rendered_user_data = {
+    for i in range(var.vm_count) :
+    i => templatefile("${path.module}/../../cloud-init/user-data", {
+      ssh_public_key      = var.ssh_public_key
+      vm_username         = var.vm_username
+      vm_hostname         = "${var.vm_name_prefix}-${i + 1}"
+      vm_swap_size        = 0
+      timezone            = var.timezone
+      rhel_activation_key = ""
+      rhel_org_id         = ""
+    })
+  }
 }
 
 ############################################################
@@ -49,7 +54,7 @@ resource "libvirt_cloudinit_disk" "commoninit" {
   name = "seed-${var.vm_name_prefix}-${count.index + 1}.iso"
   pool = var.storage_pool
 
-  user_data = local.rendered_user_data
+  user_data = local.rendered_user_data[count.index]
 
   meta_data = <<EOF
 instance-id: ${var.vm_name_prefix}-${count.index + 1}
