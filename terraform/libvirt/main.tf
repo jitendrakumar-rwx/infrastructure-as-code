@@ -16,18 +16,22 @@ provider "libvirt" {
 
 ############################################################
 # Render cloud-init user-data with Terraform variables
+# Tailscale installs on first boot only when tailscale_auth_key
+# is set (missing/blank skips it). Joins as <vm_name_prefix>-<n>
+# and saves IPv4 to /root/tailscale-ip.txt.
 ############################################################
 locals {
   rendered_user_data = {
     for i in range(var.vm_count) :
     i => templatefile("${path.module}/../../cloud-init/user-data", {
       ssh_public_key      = var.ssh_public_key
+      tailscale_auth_key  = var.tailscale_auth_key # missing/blank skips Tailscale
       vm_username         = var.vm_username
       vm_hostname         = "${var.vm_name_prefix}-${i + 1}"
-      vm_swap_size        = 0
+      vm_swap_size        = var.vm_swap_size
       timezone            = var.timezone
-      rhel_activation_key = ""
-      rhel_org_id         = ""
+      rhel_activation_key = var.rhel_activation_key
+      rhel_org_id         = var.rhel_org_id
     })
   }
 }
@@ -68,9 +72,10 @@ EOF
 resource "libvirt_domain" "ubuntu_vm" {
   count = var.vm_count
 
-  name   = "${var.vm_name_prefix}-${count.index + 1}"
-  memory = var.vm_memory
-  vcpu   = var.vm_vcpu
+  name       = "${var.vm_name_prefix}-${count.index + 1}"
+  memory     = var.vm_memory
+  vcpu       = var.vm_vcpu
+  qemu_agent = true
 
   cloudinit = libvirt_cloudinit_disk.commoninit[count.index].id
 

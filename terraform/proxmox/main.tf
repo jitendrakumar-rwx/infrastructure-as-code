@@ -45,6 +45,7 @@ locals {
       timezone            = var.timezone
       rhel_activation_key = var.rhel_activation_key
       rhel_org_id         = var.rhel_org_id
+      tailscale_auth_key  = ""
     })
   }
 }

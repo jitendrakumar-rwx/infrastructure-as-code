@@ -4,14 +4,15 @@
 
 libvirt_uri = "qemu:///system"
 
-vm_count       = 1
-vm_name_prefix = "ubuntu-vm"
+vm_count       = 2
+vm_name_prefix = "rhel-vm"
 vm_memory      = 2048
 vm_vcpu        = 2
 vm_disk_size   = 30
+vm_swap_size   = 1024    # optional swap in MB (e.g. 2048 for 2 GB; 0 to disable)
 
-storage_pool    = "default"  #guest_images <-- the pool we actually created  
-base_image_name = "ubuntu-24.04-minimal-cloudimg-amd64.img"
+storage_pool    = "guest_images"
+base_image_name = "rhel-10.3-x86_64-kvm.qcow2"
 bridge_name     = "br0"
 
 
@@ -19,9 +20,16 @@ bridge_name     = "br0"
 # user-data variables
 #######################################
 
-ssh_public_key     = "ssh-ed25519 AAAA...replace-with-your-public-key"
+ssh_public_key = "ssh-ed25519 AAAAxxxx-replace-with-your-public-key"
+
+# Optional: installs & joins Tailscale on first boot (new VMs only).
+# Generate at Tailscale Admin -> Settings -> Keys. Leave blank or omit to skip.
 tailscale_auth_key = "tskey-auth-xxxx-replace-me"
 
 vm_username     = "jitendra"
-hostname_prefix = "ip"
+hostname_prefix = "ip" # unused; kept for compatibility (hostnames use <vm_name_prefix>-<n>)
 timezone        = "Asia/Kolkata"
+
+# RHEL subscription (optional — leave empty or omit for Ubuntu/CentOS/Rocky/Alma)
+# rhel_activation_key = "xxxx-xxxx-xxxx-xxxx-xxxx"
+# rhel_org_id         = "xxxxxxxx"

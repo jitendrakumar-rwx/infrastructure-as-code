@@ -39,6 +39,17 @@ variable "vm_disk_size" {
   default     = 30
 }
 
+variable "vm_swap_size" {
+  description = "Swap size per VM in MB (set to 0 or omit to disable swap)"
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.vm_swap_size >= 0
+    error_message = "vm_swap_size must be 0 or greater (in MB)."
+  }
+}
+
 variable "storage_pool" {
   description = "Libvirt storage pool name"
   type        = string
@@ -64,8 +75,9 @@ variable "ssh_public_key" {
 }
 
 variable "tailscale_auth_key" {
-  description = "Tailscale auth key"
+  description = "Tailscale auth key (leave empty to skip Tailscale installation)"
   type        = string
+  default     = ""
   sensitive   = true
 }
 
@@ -85,4 +97,17 @@ variable "timezone" {
   description = "System timezone"
   type        = string
   default     = "Asia/Kolkata"
+}
+
+variable "rhel_activation_key" {
+  description = "RHEL activation key for subscription-manager (leave empty to skip registration)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "rhel_org_id" {
+  description = "RHEL organization ID for subscription-manager (leave empty to skip registration)"
+  type        = string
+  default     = ""
 }

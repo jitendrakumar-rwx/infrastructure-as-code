@@ -64,3 +64,23 @@ runcmd:
     swapon /swapfile
     echo '/swapfile none swap sw 0 0' >> /etc/fstab
 %{ endif ~}
+%{ if trimspace(tailscale_auth_key) != "" ~}
+  - |
+    if ! command -v tailscale >/dev/null 2>&1; then
+      curl -fsSL https://tailscale.com/install.sh | sh
+    fi
+    if command -v tailscale >/dev/null 2>&1; then
+      systemctl enable --now tailscaled
+      for i in $(seq 1 30); do
+        if systemctl is-active --quiet tailscaled; then
+          break
+        fi
+        sleep 2
+      done
+      tailscale up --authkey="${trimspace(tailscale_auth_key)}" --hostname="${vm_hostname}"
+      TS_IP=$(tailscale ip -4 2>/dev/null | head -n1 || true)
+      if [ -n "$TS_IP" ]; then
+        echo "$TS_IP" > /root/tailscale-ip.txt
+      fi
+    fi
+%{ endif ~}
